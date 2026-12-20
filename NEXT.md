@@ -31,12 +31,12 @@ A live round on two phones, on mobile data with wifi off (issue `turntracker-5h6
 
 ## Housekeeping
 - Any push to `main` that is not docs-only redeploys the live app.
+- Rust is pinned to 1.100.1 in `rust-toolchain.toml`, `ci.yml` and the `Dockerfile`. Bump all three together.
 - After the live round, decide whether to open room creation to everyone (`turntracker-dmt`).
 - The repo is public but has no licence or README yet (`turntracker-0kr`).
 
 ## Known rough edges
 - Undoing a turn does not restore a skip that the turn used up. Left as it is on purpose.
-- The Rust version is not pinned, so a Rust release can turn CI red (`turntracker-1oz`).
 
 ## Feedback log
 _Your answers to the session-start question, dated, newest first._
