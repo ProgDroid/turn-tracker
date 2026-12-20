@@ -14,8 +14,7 @@ pub const ALLOWED_ORIGINS_ENV: &str = "ALLOWED_ORIGINS";
 pub fn allowed_origins_from_env() -> Vec<String> {
     std::env::var(ALLOWED_ORIGINS_ENV)
         .ok()
-        .map(|raw| parse_allowed(&raw))
-        .unwrap_or_default()
+        .map_or_default(|raw| parse_allowed(&raw))
 }
 
 /// Parse a raw comma-separated origin list into trimmed, non-empty entries.
@@ -95,8 +94,8 @@ mod tests {
 
     #[test]
     fn parse_allowed_blank_yields_empty() {
-        assert!(parse_allowed("").is_empty());
-        assert!(parse_allowed("   ").is_empty());
-        assert!(parse_allowed(",,").is_empty());
+        assert_eq!(parse_allowed(""), Vec::<String>::new());
+        assert_eq!(parse_allowed("   "), Vec::<String>::new());
+        assert_eq!(parse_allowed(",,"), Vec::<String>::new());
     }
 }

@@ -7,7 +7,8 @@ COPY frontend/ ./
 RUN npm run build
 
 # ---- build ----
-FROM rust:1-bookworm AS build
+# Same version as rust-toolchain.toml and ci.yml: bump all three together.
+FROM rust:1.100.1-bookworm AS build
 WORKDIR /app
 COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
 COPY src ./src
