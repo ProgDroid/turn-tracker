@@ -20,3 +20,6 @@ data/
 .beads-credential-key
 .beads/proxieddb/
 .semgrep/
+
+# Serena tool state (recreated by the Serena MCP server)
+.serena/
