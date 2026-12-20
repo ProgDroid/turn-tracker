@@ -4,7 +4,6 @@ description: "Three invariants the WebSocket connection lifecycle depends on —
 metadata:
   node_type: memory
   type: project
-  originSessionId: 9ef2eb60-98fe-5a01-9457-2dd80719116a
 ---
 
 **Supersedes the old `turn-tracker-stale-token-ghost` memory — that bug is FIXED

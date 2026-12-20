@@ -4,7 +4,6 @@ description: "Turn Tracker project — backend MVP + Vue 3 frontend both built &
 metadata: 
   node_type: memory
   type: project
-  originSessionId: 86aa50b1-333c-404b-bee8-9bb1bf11a075
 ---
 
 Turn Tracker: a no-install, Jackbox-style web app for tracking whose turn it is in physical board games — each player joins on their own phone via a shared code, real-time over WebSockets.
@@ -13,15 +12,15 @@ Turn Tracker: a no-install, Jackbox-style web app for tracking whose turn it is 
 
 **Frontend (2026-06-17):** the **Vue 3 + Vite + TS frontend is built and merged to `main`** (merge `1314604`) — lives in `frontend/`. Pinia `room` store as single source of truth, vue-router (history) + an Actix SPA-fallback (`spa_files` in `server.rs`), vue-i18n (en, all strings wrapped), device integrations (vibration/sound/wake-lock/QR/reduced-motion), token reconnection. 43 Vitest unit tests + 3 Playwright multi-player E2E (ran live). Stack majors are modern: Vite 8, Pinia 3, vue-router 5, vue-i18n 11, vitest 4, TS 6 (see package.json). Spec/plan: `docs/superpowers/specs/2026-06-16-frontend-vue-design.md` and `docs/superpowers/plans/2026-06-16-frontend-vue.md`.
 
-**v1 follow-up gaps — frontend ones RESOLVED 2026-06-17 (session 3426f0ae):**
+**v1 follow-up gaps — frontend ones RESOLVED 2026-06-17:**
 - ✅ **Reconnect-to-vanished-room loop** — fixed: `socket.ts` now caps reconnects at `MAX_RECONNECT_ATTEMPTS = 6` (~23s of backoff), then emits a terminal `'gone'` ConnStatus; `room.ts` `_setSocket` maps `'gone'` → `roomGone = true`, which `RoomView.vue:47` already routes to landing. (404 still happens at the WS handshake, so the cap — not a frame — is the trigger.) Tested in `socket.spec.ts` + `room.spec.ts`.
 - ✅ **Drag-to-reorder** — fixed: wired `@dragstart/@dragover.prevent/@drop` on host `PlayerRow`s in `LobbySubview.vue` → local `dragIndex` ref → `store.setOrder(reordered ids)`. Tested in `LobbySubview.spec.ts`.
 - ✅ **"Wait my turn" ghost button** (screen 07 Claim) — fixed: wired as a local dismiss (`claimDismissed` ref gates the claim branch; resets on each `current_player_id` change). No backend. Tested in `ActiveSubview.spec.ts`.
 - ✅ **Cleanup hygiene** — consolidated dual vite/client decl into one `src/env.d.ts` (deleted root `env.d.ts` + `src/vite-env.d.ts`); added `strict` to `tsconfig.node.json`; added LandingView join + create-error unit tests. Frontend suite now 49/49, build clean.
-- ✅ **Server-side durability DONE (2026-06-17, session 533c8ae8, pushed to `main` `5263908`..`f16dd12`)** — snapshot-to-disk persistence: periodic full-registry JSON snapshot (only when dirty) + a final snapshot on graceful shutdown, reloaded at startup. New `src/persist/` module (`Store` trait + `FileStore`: atomic temp+fsync+rename, corrupt-file→`.corrupt`-backup recovery, `0600`); `Registry` gained a `dirty: AtomicBool` + `snapshot`/`from_snapshot`; background snapshotter off the mutation hot path. Env: `TT_SNAPSHOT_PATH` (default `./data/rooms.json`), `TT_SNAPSHOT_INTERVAL_SECS` (default 60). Suite 79, clippy clean. Spec/plan: `docs/superpowers/specs/2026-06-17-room-state-persistence-design.md`, `docs/superpowers/plans/2026-06-17-room-state-persistence.md`. **Two non-obvious gotchas (read before touching this code):** (1) `std::time::Instant` can't survive a process restart, so the load policy deliberately resets `created_at`/`last_active` to now, empties `last_nudge_at`, and forces every player `connected=false` (clients reconnect by token) — NO wall-clock is serialized; (2) the shutdown writer uses a `tokio::sync::Notify` (NOT `JoinHandle::abort()`) because `abort()` does NOT cancel an in-flight `spawn_blocking` save — that bug would race the final save on the shared `rooms.json.tmp`.
+- ✅ **Server-side durability DONE (2026-06-17, pushed to `main` `5263908`..`f16dd12`)** — snapshot-to-disk persistence: periodic full-registry JSON snapshot (only when dirty) + a final snapshot on graceful shutdown, reloaded at startup. New `src/persist/` module (`Store` trait + `FileStore`: atomic temp+fsync+rename, corrupt-file→`.corrupt`-backup recovery, `0600`); `Registry` gained a `dirty: AtomicBool` + `snapshot`/`from_snapshot`; background snapshotter off the mutation hot path. Env: `TT_SNAPSHOT_PATH` (default `./data/rooms.json`), `TT_SNAPSHOT_INTERVAL_SECS` (default 60). Suite 79, clippy clean. Spec/plan: `docs/superpowers/specs/2026-06-17-room-state-persistence-design.md`, `docs/superpowers/plans/2026-06-17-room-state-persistence.md`. **Two non-obvious gotchas (read before touching this code):** (1) `std::time::Instant` can't survive a process restart, so the load policy deliberately resets `created_at`/`last_active` to now, empties `last_nudge_at`, and forces every player `connected=false` (clients reconnect by token) — NO wall-clock is serialized; (2) the shutdown writer uses a `tokio::sync::Notify` (NOT `JoinHandle::abort()`) because `abort()` does NOT cancel an in-flight `spawn_blocking` save — that bug would race the final save on the shared `rooms.json.tmp`.
 - ⚠️ **Deploy-side persistence TODO:** point `TT_SNAPSHOT_PATH` at a mounted-volume path on the Hetzner box (else container recreation wipes it). The graceful-shutdown final save was verified by code only — it can't be smoke-tested on Windows (SIGTERM hard-kills before Actix drains); it fires on the Linux deploy target.
 
-**Fidelity + hardening pass (2026-06-17, session 3426f0ae) — DONE, merged to `main` (`ad16619` frontend, `c7ad40c` backend), CI green.** Ran a 4-agent audit (design tokens/screens, component states/motion/a11y, backend security/ops, i18n) then fixed everything the user approved:
+**Fidelity + hardening pass (2026-06-17) — DONE, merged to `main` (`ad16619` frontend, `c7ad40c` backend), CI green.** Ran a 4-agent audit (design tokens/screens, component states/motion/a11y, backend security/ops, i18n) then fixed everything the user approved:
 - Frontend: mounted the orphaned `HostSheet` via a host-only corner button + added `ReorderSheet` (set_order works mid-game — no state guard at room.rs:297); rendered screen-06 "Up next" strip; wired nudge→emblem 1.6s speed-up; hero radial-wipe enter anim (reduced-motion crossfade); pruned dead `useReducedMotion` + 4 i18n keys; misc fidelity polish. vitest 49→61, vue-tsc build green.
 - Backend: `GET /health`; input caps `MAX_NAME_LEN=40` / `MAX_PLAYERS=16` / `MAX_ROOMS=10_000` (503 at cap); token-free connect/disconnect/join logging; **new env `ALLOWED_ORIGINS`** (comma-sep WS Origin allowlist; **unset = allow-all + startup warn**, so dev/E2E unaffected — but **MUST be set in prod**). New wire error codes **`room_full`** + **`bad_name`** (mapped frontend).
 
@@ -36,15 +35,14 @@ Turn Tracker: a no-install, Jackbox-style web app for tracking whose turn it is 
 - Added **`DEPLOY.md`** operator runbook (env vars + the proxy/single-instance/origin requirements).
 - **`undo_turn` lossiness deliberately left as-is (user agreed):** single-level undo doesn't restore consumed `skip_next` flags — low blast radius; a lossless fix needs a transition-delta journal that isn't worth the complexity for a casual game.
 
-**Final pre-deploy manual-test round (2026-06-18, session 533c8ae8) — pushed to `main` (`16d531e` fix, `99aea7a` feat).** A live test surfaced/polished three things:
+**Final pre-deploy manual-test round (2026-06-18) — pushed to `main` (`16d531e` fix, `99aea7a` feat).** A live test surfaced/polished three things:
 - **Phantom default "Player" on join (real bug, fixed):** the auto-rejoin from `4533754` (line 29 above — `_setSocket` re-sends `join` on every `'open'` once `me` is set) fired across an in-app room switch because `connect()` never reset the store's `me`/`room`; with no token for the new room it sent `{type:'join'}` (no name, no token) → server minted a default-named **"Player"**, then the real named join followed → 2 users became 3 players. Fix: `connect()` now clears `me`/`room` on room entry, and the auto-rejoin is **token-gated** (only fires when a saved token exists — rejoin is always token-based). +2 regression tests in `room.spec.ts`.
 - **Drag-to-reorder animation:** lifted row + other rows glide apart to reveal the drop slot (`DraggablePlayerList.vue`); live target + drop both resolve against rects captured at drag-start.
 - **QR button toggles label** Show QR ⇄ Hide QR (new `lobby.hideQr`).
-- Also spotted a separate **unfixed** latent backend bug → [[turn-tracker-stale-token-ghost]].
+- Also spotted a latent stale-token bug, fixed 2026-09-16 → [[turn-tracker-ws-connection-invariants]].
 
 ✅ **DEPLOYED AND LIVE (2026-09-16) at https://whosego.app — the deploy/CD and
-live-wss workstreams are DONE.** Runs on **Fly.io**, not Hetzner (see
-[[user-profile]] — the old "ships to a Hetzner CAX11" note was wrong and cost a
+live-wss workstreams are DONE.** Runs on **Fly.io**, not Hetzner (the old "ships to a Hetzner CAX11" note was wrong and cost a
 design cycle): one Machine in `lhr`, `shared-cpu-1x`/256mb, a 1 GB volume at
 `/data`, ~$2.20/mo. Config is `fly.toml` at the repo root. CD is
 `.github/workflows/ci.yml` — test/frontend/docker then `flyctl deploy
@@ -77,8 +75,7 @@ backgrounding test for the heartbeat and the aeroplane-mode reconnect test for
 the epoch fix, both needing two phones on mobile data with wifi OFF. Then
 `flyctl secrets unset TT_CREATE_TOKEN` to open it to everyone.
 
-**Turn clock + shuffle, and three bug classes behind them (2026-09-17, session
-`ccf10503`) — branch `claude/timer-shuffle-players-wwg967`, 5 commits, merged to
+**Turn clock + shuffle, and three bug classes behind them (2026-09-17) — branch `claude/timer-shuffle-players-wwg967`, 5 commits, merged to
 `main`.** Prompted by a friend's playtest ("needs a timer, could use a shuffle").
 Suite now 140 Rust / 136 vitest / 5 Playwright E2E; clippy, fmt, vue-tsc clean.
 - **Turn clock** — server stamps `turn_started_at` and broadcasts

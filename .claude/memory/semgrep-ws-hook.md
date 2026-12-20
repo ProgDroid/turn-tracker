@@ -4,7 +4,6 @@ description: "The semgrep PostToolUse hook blocks literal ws:// strings as insec
 metadata: 
   node_type: memory
   type: feedback
-  originSessionId: 86aa50b1-333c-404b-bee8-9bb1bf11a075
 ---
 
 The semgrep PostToolUse scan in this environment flags any literal `ws://` URL as an ERROR — "Insecure WebSocket Detected" (CWE-319) — even in localhost integration tests and markdown plan docs where TLS is irrelevant.

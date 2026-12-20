@@ -4,7 +4,6 @@ description: How to run/reboot Turn Tracker locally for manual testing (single A
 metadata: 
   node_type: memory
   type: project
-  originSessionId: 150ac4db-514f-4f99-a7d0-aa9cf6bdca23
 ---
 
 Local run/test recipe (there is **no run script, no `.env`, no vite dev server** in normal use — one Actix binary serves the SPA).

@@ -4,7 +4,6 @@ description: "Termux/Android deployment gotchas — Go binaries cannot resolve D
 metadata:
   node_type: memory
   type: feedback
-  originSessionId: 9ef2eb60-98fe-5a01-9457-2dd80719116a
 ---
 
 He deploys from **Termux on Android** (2026-09-16, whole Turn Tracker launch).

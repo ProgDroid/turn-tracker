@@ -4,7 +4,6 @@ description: "Invariants the turn rotation and turn clock depend on — read bef
 metadata:
   node_type: memory
   type: project
-  originSessionId: ccf10503-d374-5f1e-80fc-8a568a795613
 ---
 
 Companion to [[turn-tracker-ws-connection-invariants]], for the pure domain

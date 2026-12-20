@@ -4,7 +4,6 @@ description: vitest4+jsdom29 breaks localStorage.clear(); frontend tests need th
 metadata: 
   node_type: memory
   type: project
-  originSessionId: 72c824bf-3329-4d2b-a304-65f80ea1e0ef
 ---
 
 In the Turn Tracker `frontend/` test suite, **vitest 4.1.9 + jsdom 29.1.1 expose a `localStorage` whose `.clear()` is not callable** (`TypeError: localStorage.clear is not a function`; a `--localstorage-file ... without a valid path` warning accompanies it). Native jsdom localStorage cannot be relied on here.

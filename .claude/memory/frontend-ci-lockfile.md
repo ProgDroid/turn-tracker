@@ -4,7 +4,6 @@ description: "turn-tracker frontend: Windows-generated lockfile fails Linux `npm
 metadata:
   node_type: memory
   type: project
-  originSessionId: 3426f0ae-0be2-4336-b82c-36775044293f
 ---
 
 The Turn Tracker `frontend/package-lock.json` resolves **different optional-dep versions on Windows vs Linux**. The native-binary toolchain (Vite 8 / rolldown / lightningcss, via `@napi-rs/wasm-runtime` → `@emnapi/core`+`@emnapi/runtime`) makes a Windows-generated lockfile pin e.g. `@emnapi/core@1.10.0` while Linux `npm ci` demands `1.11.1` and hard-fails: `npm error Missing: @emnapi/core@1.11.1 from lock file`. A fresh `npm install` on Windows still resolves `1.10.0` — **no Windows-side regeneration fixes it.** Also: `.dockerignore` must NOT exclude `frontend/` (it broke the Docker frontend `COPY` → "/frontend: not found"); ignore `frontend/node_modules` + `frontend/dist` instead.

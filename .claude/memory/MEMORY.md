@@ -1,6 +1,5 @@
 # Project Memory — Turn Tracker
 
-- [User profile](user-profile.md) — solo dev; Rust/Actix + Vue stack; **Fly.io now, NOT Hetzner** (that note was wrong and cost a design cycle); wants decisions challenged
 - [Turn Tracker status](turn-tracker-status.md) — **LIVE at whosego.app on Fly (2026-09-16)**; CD via GitHub Actions; single-Machine + kill_timeout + Fly-Client-IP invariants; VPS path preserved under deploy/vps/; only the live phone tests remain
 - [Run/test locally](turn-tracker-run.md) — single Actix binary serves the SPA; run with STATIC_DIR=frontend/dist + BIND_ADDR=0.0.0.0:8080; Windows exe-lock + instance-lock + hard-reload gotchas; **Playwright E2E: cloud sessions need an executablePath override, never `playwright install`**
 - [WS connection invariants](turn-tracker-ws-connection-invariants.md) — **read before touching src/ws/connection.rs**: unknown tokens rejected, one player per connection, only the owning connection may disconnect; why the heartbeat promoted a latent race into a live bug
