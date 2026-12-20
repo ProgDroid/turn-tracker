@@ -3,7 +3,8 @@
 ## Where we are
 Live at https://whosego.app on Fly.io. The last code changes were the turn clock, the host shuffle and
 closing a room when its last player leaves (2026-09-17). On 2026-12-20 the project-start ritual ran:
-Beads, a secret-scan commit hook, the parking lot and this file. No app code changed.
+Beads, a secret-scan commit hook, the parking lot and this file. Serena's files, your personal profile
+and session ids were then taken out of the repo. No app code changed. All of it was pushed that day.
 
 ## How to run
 - Tests: `cargo test --workspace`, then `npm test` and `npm run build` in `frontend/`.
@@ -31,6 +32,7 @@ A live round on two phones, on mobile data with wifi off (issue `turntracker-5h6
 ## Housekeeping
 - Any push to `main` that is not docs-only redeploys the live app.
 - After the live round, decide whether to open room creation to everyone (`turntracker-dmt`).
+- The repo is public but has no licence or README yet (`turntracker-0kr`).
 
 ## Known rough edges
 - Undoing a turn does not restore a skip that the turn used up. Left as it is on purpose.
