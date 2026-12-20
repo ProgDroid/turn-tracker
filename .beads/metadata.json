@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "turntracker",
+  "project_id": "d3911ea1-7c40-45ff-a6fa-cc697489a5f8"
+}
